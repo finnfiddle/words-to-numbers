@@ -313,10 +313,25 @@ it('seventeen dot two four dot twelve dot five', () => {
 //   expect(wtn('nineteen eighty thousand', { impliedHundreds: true })).to.eq('19 80000');
 // });
 
-// it('one hundred two thousand', () => {
-//   expect(wtn('one hundred two thousand')).to.eq(102000);
-// });
+it('one hundred two thousand', () => {
+  expect(wtn('one hundred two thousand')).to.eq(102000);
+});
 
-// it('one hundred and two thousand', () => {
-//   expect(wtn('one hundred and two thousand')).to.eq(102000);
-// });
+it('one hundred and two thousand', () => {
+  expect(wtn('one hundred and two thousand')).to.eq(102000);
+});
+
+it('scales compound tens and hundreds before million', () => {
+  expect(wtn('twenty-five million')).to.equal(25000000);
+  expect(wtn('two hundred fifty million')).to.equal(250000000);
+});
+
+it('scales compound thousands with and without a remainder', () => {
+  expect(wtn('thirty five thousand', { impliedHundreds: false })).to.equal(35000);
+  expect(wtn('twenty-one thousand five hundred seventy-six')).to.equal(21576);
+  expect(wtn('nine hundred and seventy four thousand')).to.equal(974000);
+});
+
+it('keeps completed scales separate when converting numbers in text', () => {
+  expect(wtn('two million one hundred and fifty thousand dollars')).to.equal('2150000 dollars');
+});

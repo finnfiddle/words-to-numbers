@@ -3,11 +3,13 @@ import { TOKEN_TYPE, NUMBER } from './constants';
 
 const getNumber = region => {
   let sum = 0;
+  let group = 0;
   let decimalReached = false;
   let decimalUnits = [];
   region.subRegions.forEach((subRegion) => {
     const { tokens, type } = subRegion;
     let subRegionSum = 0;
+    let scale = 1;
     if (type === TOKEN_TYPE.DECIMAL) {
       decimalReached = true;
       return;
@@ -42,8 +44,13 @@ const getNumber = region => {
             tokens[i - 2].type === TOKEN_TYPE.HUNDRED
           ) return acc;
           return acc.concat({ token, numberValue: NUMBER[token.lowerCaseValue] });
-        }, []).forEach(({ numberValue }) => {
-          subRegionSum *= numberValue;
+        }, []).forEach(({ token, numberValue }) => {
+          if (token && token.type === TOKEN_TYPE.MAGNITUDE && numberValue >= 1000) {
+            scale *= numberValue;
+          }
+          else {
+            subRegionSum *= numberValue;
+          }
         });
         break;
       }
@@ -56,8 +63,14 @@ const getNumber = region => {
       }
       // no default
     }
-    sum += subRegionSum;
+    // A scale applies to the whole group, e.g. (two hundred + fifty) million.
+    group += subRegionSum;
+    if (scale > 1) {
+      sum += group * scale;
+      group = 0;
+    }
   });
+  sum += group;
 
   let currentDecimalPlace = 1;
   decimalUnits.forEach(({ tokens }) => {
